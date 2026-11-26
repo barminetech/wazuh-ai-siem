@@ -2,7 +2,7 @@
 
 **A self-hosted security monitoring stack that watches your homelab, uses your own AI model to decide which alerts actually matter, and sends those to Discord. Your logs never leave your network.**
 
-📺 Companion repo for the Barmine Tech video: `<VIDEO_URL>`
+📺 Companion repo for the Barmine Tech video: `(https://youtu.be/CPKPJsoro4I)`
 
 ---
 
