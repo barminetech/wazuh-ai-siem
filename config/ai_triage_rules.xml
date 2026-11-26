@@ -1,0 +1,37 @@
+<!--
+  /var/ossec/etc/rules/ai_triage_rules.xml
+  Turns each AI verdict line in /var/ossec/logs/ai-triage.json into a Wazuh alert.
+  IDs 100500-100503 are in the custom range (100000+). Change them if they collide
+  with rules you already have.
+-->
+<group name="ai_triage,">
+
+  <!-- Base rule: matches every verdict line the triage script writes -->
+  <rule id="100500" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="ai_triage.verdict">\.+</field>
+    <description>AI triage: $(ai_triage.verdict) (risk $(ai_triage.risk)) for rule $(ai_triage.orig_rule_id) on $(ai_triage.agent_name)</description>
+  </rule>
+
+  <!-- Medium: a plausible security event a human should verify -->
+  <rule id="100501" level="7">
+    <if_sid>100500</if_sid>
+    <field name="ai_triage.risk" type="pcre2">^[5-7]$</field>
+    <description>AI triage SUSPICIOUS (risk $(ai_triage.risk)): $(ai_triage.reason)</description>
+  </rule>
+
+  <!-- High: likely malicious / active compromise -->
+  <rule id="100502" level="12">
+    <if_sid>100500</if_sid>
+    <field name="ai_triage.risk" type="pcre2">^([89]|10)$</field>
+    <description>AI triage HIGH RISK (risk $(ai_triage.risk)): $(ai_triage.reason)</description>
+  </rule>
+
+  <!-- The model was unreachable or returned garbage -->
+  <rule id="100503" level="4">
+    <if_sid>100500</if_sid>
+    <field name="ai_triage.status">^error$</field>
+    <description>AI triage FAILED for rule $(ai_triage.orig_rule_id) - model unreachable or bad reply</description>
+  </rule>
+
+</group>

@@ -1,0 +1,15 @@
+# never commit real config or secrets
+ossec.conf
+*.local.xml
+.env
+*.pass
+authd.pass
+wazuh-install-files.tar
+wazuh-passwords.txt
+
+# runtime output from local testing
+ai-triage*.json
+!tests/*.json
+*-errors.log
+__pycache__/
+*.pyc

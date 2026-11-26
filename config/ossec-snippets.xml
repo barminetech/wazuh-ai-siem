@@ -1,0 +1,40 @@
+<!--
+  Blocks to paste into /var/ossec/etc/ossec.conf on the Wazuh MANAGER.
+  Put each block inside an <ossec_config> section (you can add a new
+  <ossec_config>...</ossec_config> at the end of the file).
+  Replace every YOUR_... value before restarting wazuh-manager.
+-->
+<ossec_config>
+
+  <!-- 1. AI triage: send level 10+ alerts to your local model -->
+  <integration>
+    <name>custom-llm.py</name>
+    <hook_url>YOUR_AI_ENDPOINT_URL</hook_url>   <!-- e.g. http://<AI_HOST>:11434/v1/chat/completions -->
+    <!-- <api_key>YOUR_AI_API_KEY</api_key> -->  <!-- only if your server needs one -->
+    <level>10</level>
+    <alert_format>json</alert_format>
+  </integration>
+
+  <!-- 2. Read the verdicts back in so they become alerts -->
+  <localfile>
+    <log_format>json</log_format>
+    <location>/var/ossec/logs/ai-triage.json</location>
+  </localfile>
+
+  <!-- 3. Discord: AI-scored medium + high alerts, plus triage failures -->
+  <integration>
+    <name>custom-discord.py</name>
+    <hook_url>YOUR_DISCORD_WEBHOOK_URL</hook_url>
+    <rule_id>100501,100502,100503</rule_id>
+    <alert_format>json</alert_format>
+  </integration>
+
+  <!-- 4. Discord safety net: Wazuh's own critical alerts, no AI involved -->
+  <integration>
+    <name>custom-discord.py</name>
+    <hook_url>YOUR_DISCORD_WEBHOOK_URL</hook_url>
+    <level>13</level>
+    <alert_format>json</alert_format>
+  </integration>
+
+</ossec_config>
